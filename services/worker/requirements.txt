@@ -1,0 +1,13 @@
+# --- Task queue ---
+celery
+redis
+
+# --- HTTP calls to ingestion + retrieval services ---
+httpx
+
+# --- Database (status updates) ---
+sqlalchemy
+psycopg2-binary
+
+# --- Environment & Utils ---
+python-dotenv

@@ -1,0 +1,37 @@
+# --- Web Framework & Server ---
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+httpx
+
+# --- PDF Parsing & Layout Engines ---
+pdfplumber
+pypdf
+pymupdf
+pytesseract
+pdf2image
+pillow
+
+# --- Chunking ---
+langchain-core
+langchain-text-splitters
+
+# --- Document Parsing (DOCX) ---
+python-docx
+
+# --- Auth (to verify JWTs on /api/upload etc.) ---
+passlib[bcrypt]
+bcrypt==4.0.1
+python-jose[cryptography]
+
+# --- Database ---
+sqlalchemy
+psycopg2-binary
+
+# --- Task queue (producer only) ---
+celery
+redis
+
+# --- Environment & Utils ---
+python-dotenv

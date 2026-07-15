@@ -1,0 +1,23 @@
+# --- Web Framework & Server ---
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+httpx
+
+# --- LangChain & AI Orchestration ---
+langchain-core
+langchain-openai
+langgraph
+
+# --- Auth (to verify JWTs on /api/chat etc.) ---
+passlib[bcrypt]
+bcrypt==4.0.1
+python-jose[cryptography]
+
+# --- Database ---
+sqlalchemy
+psycopg2-binary
+
+# --- Environment & Utils ---
+python-dotenv

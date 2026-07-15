@@ -1,0 +1,13 @@
+# --- Web Framework & Server ---
+fastapi
+uvicorn[standard]
+
+# --- Vector Database, Search & Embeddings ---
+sentence-transformers
+rank_bm25
+qdrant-client
+langchain-community
+langchain-core
+
+# --- Environment & Utils ---
+python-dotenv

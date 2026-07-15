@@ -1,0 +1,126 @@
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------
+  # AUTH — register/login/me/logout. Owns the users table.
+  # ---------------------------------------------------------------
+  auth:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: audito-auth
+    ports:
+      - "8001:8001"
+    env_file:
+      - ./.env
+    depends_on:
+      - postgres
+
+  # ---------------------------------------------------------------
+  # INGESTION — public /api/upload entrypoint + internal /parse used
+  # by the worker. Shares temp_uploads with worker on disk.
+  # ---------------------------------------------------------------
+  ingestion:
+    build:
+      context: .
+      dockerfile: services/ingestion/Dockerfile
+    container_name: audito-ingestion
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./.env
+    volumes:
+      - ./temp_uploads:/service/temp_uploads
+      - ./debug_logs:/service/debug_logs
+    depends_on:
+      - postgres
+      - redis
+
+  # ---------------------------------------------------------------
+  # RETRIEVAL — internal only, NOT published to the host. Reachable
+  # by other services at http://retrieval:8003 on the docker network.
+  # ---------------------------------------------------------------
+  retrieval:
+    build:
+      context: .
+      dockerfile: services/retrieval/Dockerfile
+    container_name: audito-retrieval
+    env_file:
+      - ./.env
+    volumes:
+      - ./bm25_cache:/service/bm25_cache
+    depends_on:
+      - qdrant
+
+  # ---------------------------------------------------------------
+  # LLM — public /api/chat entrypoint. Calls retrieval over HTTP for
+  # the retrieve step, then generates the answer itself.
+  # ---------------------------------------------------------------
+  llm:
+    build:
+      context: .
+      dockerfile: services/llm/Dockerfile
+    container_name: audito-llm
+    ports:
+      - "8004:8004"
+    env_file:
+      - ./.env
+    depends_on:
+      - postgres
+      - retrieval
+
+  # ---------------------------------------------------------------
+  # WORKER — Celery consumer. No public port. Calls ingestion's
+  # /parse and retrieval's /ingest over HTTP for each queued upload.
+  # ---------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    container_name: audito-worker
+    env_file:
+      - ./.env
+    volumes:
+      - ./temp_uploads:/service/temp_uploads
+    depends_on:
+      - postgres
+      - redis
+      - ingestion
+      - retrieval
+    # Scale across machines later with, e.g.: docker compose up --scale worker=3
+
+  # ---------------------------------------------------------------
+  # Infra
+  # ---------------------------------------------------------------
+  postgres:
+    image: postgres:16
+    container_name: audito-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: audito_user
+      POSTGRES_PASSWORD: audito_pass
+      POSTGRES_DB: audito_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - audito_pg_data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: audito-qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+    volumes:
+      - audito_qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    container_name: audito-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  audito_pg_data:
+  audito_qdrant_data:

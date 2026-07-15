@@ -1,0 +1,54 @@
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Environment Variables
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sqlite3
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# ChromaDB (if generated locally)
+chroma_db/
+
+# FAISS
+*.faiss
+*.pkl
+
+# BM25 Cache
+bm25_cache/
+
+# Chat History
+chat_history/
+
+# Debug Logs
+debug_logs/
+
+# Temporary Files
+temp/
+tmp/
